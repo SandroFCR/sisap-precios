@@ -1,0 +1,1 @@
+"""Capa lakehouse en Azure (ADLS Gen2): bronze -> silver -> gold."""
