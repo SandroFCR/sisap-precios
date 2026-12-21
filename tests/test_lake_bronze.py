@@ -1,7 +1,8 @@
-from datetime import date
-from pathlib import PurePosixPath
+import os
+from datetime import date, datetime, timedelta
+from pathlib import Path, PurePosixPath
 
-from sisap.lake.bronze import ruta_bronze
+from sisap.lake.bronze import LIMA, listar_pendientes, ruta_bronze
 
 HOY = date(2026, 12, 8)
 
@@ -13,14 +14,7 @@ def test_ruta_bronze_modo_dia():
 
 def test_ruta_bronze_modo_intervalo():
     resultado = ruta_bronze(PurePosixPath("intervalo/2026-12-01_2026-12-08/150000_x.html"), HOY)
-    assert resultado == "sisap/modo=intervalo/fecha_ingesta=2026-12-08/2026-12-01_2026-12-08/150000_x.html"   # HUECO: ¿qué debería devolver?
-
-
-import os
-from datetime import datetime
-from pathlib import Path
-
-from sisap.lake.bronze import LIMA, listar_pendientes
+    assert resultado == "sisap/modo=intervalo/fecha_ingesta=2026-12-08/2026-12-01_2026-12-08/150000_x.html"
 
 
 def _crear_html(raiz: Path, relativa: str, dia: date) -> Path:
@@ -63,3 +57,12 @@ def test_listar_pendientes_usa_la_fecha_del_archivo_en_la_ruta(tmp_path):
     (_, destino), = listar_pendientes(tmp_path, ultimos_dias=2, hoy=HOY)
 
     assert "fecha_ingesta=2026-12-07" in destino
+
+
+def test_listar_pendientes_excluye_ayer_con_1_dia(tmp_path):
+    _crear_html(tmp_path, "intervalo/a_b/hoy.html", HOY)
+    _crear_html(tmp_path, "mensual/2025_2026/ayer.html", HOY - timedelta(days=1))
+
+    resultado = listar_pendientes(tmp_path, ultimos_dias=1, hoy=HOY)
+
+    assert sorted(ruta.name for ruta, _ in resultado) == ["hoy.html"]

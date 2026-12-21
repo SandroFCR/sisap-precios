@@ -31,7 +31,7 @@ def listar_pendientes(raiz: Path, ultimos_dias: int, hoy: date) -> list[tuple[Pa
     pendientes = []
     for ruta in sorted(raiz.rglob("*.html")):      # HUECO 2
         fecha = fecha_de_archivo(ruta)
-        if fecha < desde:                     # HUECO 3
+        if fecha <= desde:                     # HUECO 3
             continue
         relativa = PurePosixPath(ruta.relative_to(raiz).as_posix())
         pendientes.append((ruta, ruta_bronze(relativa, fecha)))
